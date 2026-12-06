@@ -872,6 +872,15 @@
       <label>اليوم</label>
       <select id="dataModeDaySelect" disabled></select>
     </div>
+    <div class="field" style="margin-top:16px;">
+      <label>قوالب تقارير جاهزة</label>
+      <div class="btn-group">
+        <button class="btn btn-secondary" type="button" data-template="weekly-team">📅 أسبوعي — تيم ليدر</button>
+        <button class="btn btn-secondary" type="button" data-template="monthly-sup">📆 شهري تراكمي — مشرف</button>
+        <button class="btn btn-secondary" type="button" data-template="day-agent">📌 يوم معيّن — موظف</button>
+      </div>
+      <div class="hint">القالب بيظبط طريقة العرض والفلترة بس — بعدها دوس زرار التفعيل تحت و«عالج الملف» زي المعتاد.</div>
+    </div>
     <div class="accum-days" id="accumDaysList">
       <div class="accum-empty">بيتحمّل...</div>
     </div>
@@ -4064,6 +4073,24 @@ dataModeSelect.addEventListener('change', () => {
   useAccumBtn.textContent = mode === 'weekly'
     ? '📅 جهّز بيانات الأسابيع'
     : (mode === 'day' ? '📆 حمّل بيانات اليوم' : '📈 استخدم بيانات هذا الشهر التراكمية');
+});
+
+/* قوالب تقارير جاهزة: بتظبط طريقة العرض + الفلترة (من غير أي تغيير في البيانات) */
+document.querySelectorAll('[data-template]').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    const map = {
+      'weekly-team': { mode: 'weekly', filter: 'team_leader' },
+      'monthly-sup': { mode: 'accum', filter: 'supervisor' },
+      'day-agent': { mode: 'day', filter: 'agent_name' },
+    };
+    const tpl = map[btn.dataset.template];
+    if (!tpl) return;
+    dataModeSelect.value = tpl.mode;
+    dataModeSelect.dispatchEvent(new Event('change'));
+    filterType.value = tpl.filter;
+    filterType.dispatchEvent(new Event('change'));
+    setStatus('تم تطبيق القالب — دوس زرار التفعيل تحت وبعدين «عالج الملف»', 'ok');
+  });
 });
 
 accumMonthSelect.addEventListener('change', () => {

@@ -3,8 +3,8 @@
 // never served stale from cache; same-origin responses refresh the cache, and
 // the cache is only a fallback when the network fails (offline shell).
 // Non-GET requests (e.g. Firestore writes) are left to the browser untouched.
-// Cache bumped to survey-v3 (2026-12-06) so old cache-first copies are purged.
-const CACHE = 'survey-v3';
+// Cache bumped to survey-v4 (2026-12-06) so old cache-first copies are purged.
+const CACHE = 'survey-v4';
 const CORE = ['./', './index.html'];
 
 self.addEventListener('install', (e) => {
