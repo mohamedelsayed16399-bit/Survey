@@ -748,6 +748,17 @@
     font-size:11.5px;
     margin-top:30px;
   }
+  /* sim-fix3: 200% zoom / narrow viewport overflow */
+  .accum-grid>*,.compare-grid>*,.controls-grid>*,.field{min-width:0}
+  input[type=date],input[type=text],input[type=password],select{max-width:100%}
+  .btn{max-width:100%;white-space:normal}
+  .btn-group .btn{white-space:normal}
+  .dropzone{flex-wrap:wrap}
+  .dropzone .placeholder{min-width:0}
+  .tab-nav{flex-wrap:wrap}
+  .admin-lock-label{flex-shrink:1;min-width:0}
+  .admin-row input[type=password]{min-width:0}
+  .explorer-toolbar input[type=text]{min-width:0}
 </style>
 </head>
 <body>
