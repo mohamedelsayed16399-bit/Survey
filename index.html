@@ -1,4 +1,4 @@
-<meta name='viewport' content='width=device-width, initial-scale=1'/><!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
@@ -1206,6 +1206,17 @@ const firebaseConfig = {
 firebase.initializeApp(firebaseConfig);
 const db = firebase.firestore();
 
+// Escape externally-sourced values (uploaded sheet cells, Firestore fields, stored names)
+// before they reach innerHTML. Use for every non-numeric external value in HTML/attributes.
+function esc(v){
+  return String(v === null || v === undefined ? '' : v)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
 const COLUMNS = ['agent_name','skill','call_date',
                  'nps_rating','overall_s_r','agent_satisfaction_rating','fcr_rating'];
 const HEADERS_AR = {
@@ -1290,7 +1301,7 @@ function ensureAdminName(){
 }
 function renderAdminNameLabel(){
   const name = getAdminName() || 'مسؤول';
-  adminNameLabel.innerHTML = `باسم: <b>${name}</b> <a id="adminChangeNameLink">(تغيير)</a>`;
+  adminNameLabel.innerHTML = `باسم: <b>${esc(name)}</b> <a id="adminChangeNameLink">(تغيير)</a>`;
   const link = document.getElementById('adminChangeNameLink');
   if(link) link.addEventListener('click', () => {
     const newName = (prompt('اكتب اسمك الجديد:', getAdminName() || '') || '').trim();
@@ -1462,7 +1473,7 @@ function renderExcludedAgents(){
     return;
   }
   exclAgentChips.innerHTML = excludedAgents.map((a, i) =>
-    `<span class="excl-chip">${a.display}<button type="button" data-i="${i}" title="رجّعه للتقرير">×</button></span>`
+    `<span class="excl-chip">${esc(a.display)}<button type="button" data-i="${i}" title="رجّعه للتقرير">×</button></span>`
   ).join('');
 }
 
@@ -1876,8 +1887,8 @@ function renderAccumDaysList(monthKey){
     const dayNum = d.slice(8, 10);
     const when = meta.savedAt ? fmtDateTime(meta.savedAt) : '';
     const tip = when ? `آخر نشر: ${when}` : '';
-    const rmBtn = isAdmin ? `<button type="button" class="rm" data-date="${d}" data-month="${monthKey}" title="حذف يوم ${d}">✕</button>` : '';
-    return `<span class="accum-day-chip" title="${tip}"><b>يوم ${dayNum}</b><span class="cnt">${cnt} صف</span>${rmBtn}</span>`;
+    const rmBtn = isAdmin ? `<button type="button" class="rm" data-date="${esc(d)}" data-month="${esc(monthKey)}" title="حذف يوم ${esc(d)}">✕</button>` : '';
+    return `<span class="accum-day-chip" title="${esc(tip)}"><b>يوم ${esc(dayNum)}</b><span class="cnt">${esc(cnt)} صف</span>${rmBtn}</span>`;
   }).join('');
   accumDaysList.querySelectorAll('.rm').forEach(btn => {
     btn.addEventListener('click', async () => {
@@ -2004,7 +2015,7 @@ async function activateAccumMode(monthKey){
   hideWeeklyOutput();
   const first = days[0], last = days[days.length - 1];
   accumModeHint.style.display = 'block';
-  accumModeHint.innerHTML = `📊 <b>وضع التراكم شغال:</b> ${monthLabel(monthKey)} -- من ${first} إلى ${last} (${days.length} يوم، ${rows.length} صف).<br>أي فلترة أو معالجة أو تحميل دلوقتي هتبقى على بيانات الشهر كله، لحد ما تدوس "الرجوع لملف اليوم بس".`;
+  accumModeHint.innerHTML = `📊 <b>وضع التراكم شغال:</b> ${esc(monthLabel(monthKey))} -- من ${esc(first)} إلى ${esc(last)} (${days.length} يوم، ${rows.length} صف).<br>أي فلترة أو معالجة أو تحميل دلوقتي هتبقى على بيانات الشهر كله، لحد ما تدوس "الرجوع لملف اليوم بس".`;
   fnameEl.textContent = `📊 تراكم ${monthLabel(monthKey)} -- ${days.length} يوم -- ${rows.length} صف`;
   fnameEl.classList.remove('placeholder');
   setStatus(`تم تحميل بيانات تراكمية: ${rows.length} صف من ${days.length} يوم`, 'ok');
@@ -2206,7 +2217,7 @@ function treeRow(name, rows, rowClass){
   const s = calcGroupNumbers(rows);
   return `
     <tr class="${rowClass}">
-      <td class="tree-name">${name}</td>
+      <td class="tree-name">${esc(name)}</td>
       <td>${s.count}</td>
       ${npsCell(s.nps.score)}
       <td class="detr-cell">${s.nps.total ? s.nps.detractors : '--'}</td>
@@ -2296,8 +2307,8 @@ const explorerExportBtn = document.getElementById('explorerExportBtn');
 function explorerRow(name, rows, extraClass, clickable){
   const s = calcGroupNumbers(rows);
   return `
-    <tr class="${extraClass}${clickable ? ' explorer-row' : ''}" data-name="${name.replace(/"/g,'&quot;')}">
-      <td class="tree-name">${name}</td>
+    <tr class="${extraClass}${clickable ? ' explorer-row' : ''}" data-name="${esc(name)}">
+      <td class="tree-name">${esc(name)}</td>
       <td>${s.count}</td>
       ${npsCell(s.nps.score)}
       <td class="detr-cell">${s.nps.total ? s.nps.detractors : '--'}</td>
@@ -2334,7 +2345,7 @@ function renderExplorerBreadcrumb(){
   explorerPath.forEach((step, i) => {
     const isLast = i === explorerPath.length - 1;
     crumbs.push('<span class="sep">›</span>');
-    crumbs.push(`<span class="crumb${isLast ? ' current' : ''}" data-idx="${i}">${step.value}</span>`);
+    crumbs.push(`<span class="crumb${isLast ? ' current' : ''}" data-idx="${i}">${esc(step.value)}</span>`);
   });
   explorerBreadcrumb.innerHTML = crumbs.join('');
 }
@@ -3205,10 +3216,10 @@ function renderCompareTable(){
       <th colspan="3">Agent</th>
     </tr>
     <tr>
-      <th>${labelA}</th><th>${labelB}</th><th>الفرق</th>
-      <th>${labelA}</th><th>${labelB}</th><th>الفرق</th>
-      <th>${labelA}</th><th>${labelB}</th><th>الفرق</th>
-      <th>${labelA}</th><th>${labelB}</th><th>الفرق</th>
+      <th>${esc(labelA)}</th><th>${esc(labelB)}</th><th>الفرق</th>
+      <th>${esc(labelA)}</th><th>${esc(labelB)}</th><th>الفرق</th>
+      <th>${esc(labelA)}</th><th>${esc(labelB)}</th><th>الفرق</th>
+      <th>${esc(labelA)}</th><th>${esc(labelB)}</th><th>الفرق</th>
     </tr>
   </thead><tbody>`;
 
@@ -3220,7 +3231,7 @@ function renderCompareTable(){
       const sB = calcGroupNumbers(groupsB[name] || []);
       const cls = 'leader-row' + (i % 2 === 1 ? ' alt' : '');
       html += `<tr class="${cls}">
-        <td class="tree-name">${name}</td>
+        <td class="tree-name">${esc(name)}</td>
         <td>${sA.count}</td><td>${sB.count}</td>${deltaCellCount(sA.count, sB.count)}
         <td>${sA.nps.score === null ? '--' : sA.nps.score + '%'}</td><td>${sB.nps.score === null ? '--' : sB.nps.score + '%'}</td>${deltaCellPct(sA.nps.score, sB.nps.score)}
         <td>${sA.overall.pct === null ? '--' : sA.overall.pct + '%'}</td><td>${sB.overall.pct === null ? '--' : sB.overall.pct + '%'}</td>${deltaCellPct(sA.overall.pct, sB.overall.pct)}
@@ -3482,8 +3493,8 @@ function renderPerfCard(data){
   const levelLabel = compareLevelLabel(level);
   perfCardOutput.innerHTML = `
     <div class="perf-card-box" id="perfCardBoxInner">
-      <div class="pc-name">${name}</div>
-      <div class="pc-sub">${levelLabel} -- ${monthLabel(mk)} -- ${s.count} صف رد</div>
+      <div class="pc-name">${esc(name)}</div>
+      <div class="pc-sub">${levelLabel} -- ${esc(monthLabel(mk))} -- ${s.count} صف رد</div>
       <div class="pc-grid">
         <div class="pc-metric">
           <div class="pc-label">NPS</div>
@@ -3638,7 +3649,7 @@ function renderCoachingTable(){
       const st = coachingStatsFor(groups[name]);
       const cls = 'leader-row' + (i % 2 === 1 ? ' alt' : '');
       html += `<tr class="${cls}">
-        <td class="tree-name">${name}</td>
+        <td class="tree-name">${esc(name)}</td>
         <td>${st.total}</td>
         <td class="coach-done">${st.done}</td>
         <td class="coach-pending">${st.pending}</td>
@@ -4075,7 +4086,7 @@ async function activateDayMode(d){
     resultsCard.style.display = 'none';
     hideWeeklyOutput();
     accumModeHint.style.display = 'block';
-    accumModeHint.innerHTML = `📅 <b>وضع يوم واحد شغال:</b> يوم ${d} بس (${rows.length} صف).<br>اختار تيم ليدر/سوبروايزر/إيجنت من الفلتر فوق ودوس "عالج الملف" زي المعتاد.`;
+    accumModeHint.innerHTML = `📅 <b>وضع يوم واحد شغال:</b> يوم ${esc(d)} بس (${rows.length} صف).<br>اختار تيم ليدر/سوبروايزر/إيجنت من الفلتر فوق ودوس "عالج الملف" زي المعتاد.`;
     fnameEl.textContent = `📅 يوم ${d} -- ${rows.length} صف`;
     fnameEl.classList.remove('placeholder');
     setStatus(`تم تحميل يوم ${d} (${rows.length} صف) -- استخدم الفلتر فوق ودوس "عالج الملف"`, 'ok');
@@ -4110,7 +4121,7 @@ async function activateWeeklyMode(mk){
     resultsCard.style.display = 'none';
     hideWeeklyOutput();
     accumModeHint.style.display = 'block';
-    accumModeHint.innerHTML = `📅 <b>وضع الأسابيع شغال:</b> ${monthLabel(mk)} -- W1(1-7) W2(8-14) W3(15-21) W4(22-آخر الشهر).<br>اختار تيم ليدر/سوبروايزر/إيجنت من الفلتر فوق ودوس "عالج الملف" عشان تشوف التقسيم الأسبوعي.`;
+    accumModeHint.innerHTML = `📅 <b>وضع الأسابيع شغال:</b> ${esc(monthLabel(mk))} -- W1(1-7) W2(8-14) W3(15-21) W4(22-آخر الشهر).<br>اختار تيم ليدر/سوبروايزر/إيجنت من الفلتر فوق ودوس "عالج الملف" عشان تشوف التقسيم الأسبوعي.`;
     fnameEl.textContent = `📅 أسابيع ${monthLabel(mk)} -- ${monthRows.length} صف`;
     fnameEl.classList.remove('placeholder');
     setStatus(`تم تجهيز بيانات الأسابيع: ${monthRows.length} صف من ${days.length} يوم -- دلوقتي استخدم الفلتر فوق ودوس "عالج الملف"`, 'ok');
@@ -4174,7 +4185,7 @@ function renderWeeklyRow(name, rowsMonth, rowsWeeks, rowClass){
   const sMonth = calcGroupNumbers(rowsMonth);
   const sWeeks = rowsWeeks.map(r => calcGroupNumbers(r));
   return `<tr class="${rowClass}">
-    <td class="tree-name">${name}</td>
+    <td class="tree-name">${esc(name)}</td>
     <td>${sMonth.count}</td>
     ${weeklyNpsTd(sMonth.nps.score)}
     ${sWeeks.map(s => weeklyNpsTd(s.nps.score)).join('')}
@@ -4367,13 +4378,15 @@ async function refreshChangeLog(){
     const ACTION_LABEL = {publish: '📤 نشر', replace: '♻️ استبدال', delete: '🗑️ حذف'};
     changeLogList.innerHTML = snap.docs.map(doc => {
       const d = doc.data();
-      const tag = ACTION_LABEL[d.action] || d.action;
-      const countTxt = (d.count !== undefined && d.count !== null) ? ` -- ${d.count} صف` : '';
+      const knownAction = Object.prototype.hasOwnProperty.call(ACTION_LABEL, d.action);
+      const tag = knownAction ? ACTION_LABEL[d.action] : (d.action || '');
+      const actionCls = knownAction ? d.action : 'publish';
+      const countTxt = (d.count !== undefined && d.count !== null) ? ` -- ${esc(d.count)} صف` : '';
       return `<div class="change-log-item">
-        <span class="tag ${d.action || 'publish'}">${tag}</span>
-        <span>يوم ${d.date || '--'}${countTxt}</span>
-        <span class="who">${d.admin || 'مسؤول'}</span>
-        <span class="when">${fmtDateTime(d.at)}</span>
+        <span class="tag ${actionCls}">${esc(tag)}</span>
+        <span>يوم ${esc(d.date || '--')}${countTxt}</span>
+        <span class="who">${esc(d.admin || 'مسؤول')}</span>
+        <span class="when">${esc(fmtDateTime(d.at))}</span>
       </div>`;
     }).join('');
   } catch(e){
