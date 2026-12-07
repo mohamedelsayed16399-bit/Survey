@@ -4,7 +4,9 @@
 // the cache is only a fallback when the network fails (offline shell).
 // Non-GET requests (e.g. Firestore writes) are left to the browser untouched.
 // Cache bumped to survey-v4 (2026-12-06) so old cache-first copies are purged.
-const CACHE = 'survey-v6';
+const CACHE = 'survey-v7';
+const PREFIX = 'survey-';
+function isOwnCache(k) { return k.startsWith(PREFIX) && k !== CACHE; }
 const CORE = ['./', './index.html'];
 
 self.addEventListener('install', (e) => {
@@ -18,7 +20,7 @@ self.addEventListener('install', (e) => {
 self.addEventListener('activate', (e) => {
   e.waitUntil(
     caches.keys()
-      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k))))
+      .then((keys) => Promise.all(keys.filter(isOwnCache).map((k) => caches.delete(k))))
       .then(() => self.clients.claim())
   );
 });
