@@ -4,7 +4,7 @@
 // the cache is only a fallback when the network fails (offline shell).
 // Non-GET requests (e.g. Firestore writes) are left to the browser untouched.
 // Cache bumped to survey-v4 (2026-12-06) so old cache-first copies are purged.
-const CACHE = 'survey-v7';
+const CACHE = 'survey-v8';
 const PREFIX = 'survey-';
 function isOwnCache(k) { return k.startsWith(PREFIX) && k !== CACHE; }
 const CORE = ['./', './index.html'];
@@ -46,3 +46,7 @@ self.addEventListener('fetch', (e) => {
       )
   );
 });
+
+
+/* update: activate the new SW immediately so fixes reach installed clients */
+self.addEventListener("install", function () { self.skipWaiting(); });
